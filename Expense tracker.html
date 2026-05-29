@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Modern Expense Tracker</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#141e30,#243b55);
+    overflow:hidden;
+}
+
+.container{
+    width:100%;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+
+.box{
+    width:420px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:25px;
+    padding:25px;
+    color:white;
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    font-size:32px;
+}
+
+.balance-box{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.balance-box h2{
+    font-size:38px;
+    margin-bottom:5px;
+}
+
+.cards{
+    display:flex;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.card{
+    flex:1;
+    padding:18px;
+    border-radius:18px;
+    text-align:center;
+    color:white;
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.income{
+    background:linear-gradient(135deg,#00b09b,#96c93d);
+}
+
+.expense{
+    background:linear-gradient(135deg,#ff416c,#ff4b2b);
+}
+
+.transactions{
+    max-height:250px;
+    overflow-y:auto;
+    margin-top:15px;
+    padding-right:5px;
+}
+
+.transactions::-webkit-scrollbar{
+    width:5px;
+}
+
+.transactions::-webkit-scrollbar-thumb{
+    background:white;
+    border-radius:10px;
+}
+
+.transaction{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(255,255,255,0.1);
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:12px;
+    animation:fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.left{
+    display:flex;
+    flex-direction:column;
+}
+
+.transaction-title{
+    font-weight:600;
+}
+
+.credit{
+    color:#00ff99;
+}
+
+.debit{
+    color:#ff5e78;
+}
+
+form{
+    margin-top:25px;
+}
+
+.inputs{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.inputs input{
+    width:100%;
+    padding:12px;
+    border:none;
+    outline:none;
+    border-radius:12px;
+    background:rgba(255,255,255,0.12);
+    color:white;
+}
+
+.inputs input::placeholder{
+    color:#ddd;
+}
+
+.buttons{
+    display:flex;
+    gap:10px;
+}
+
+button{
+    flex:1;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:600;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+#earnBtn{
+    background:linear-gradient(135deg,#00b09b,#96c93d);
+}
+
+#expBtn{
+    background:linear-gradient(135deg,#ff416c,#ff4b2b);
+}
+
+.popup{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:white;
+    color:black;
+    padding:15px 25px;
+    border-radius:12px;
+    display:none;
+    animation:slide 0.4s ease;
+    z-index:100;
+}
+
+@keyframes slide{
+    from{
+        transform:translateX(100%);
+        opacity:0;
+    }
+    to{
+        transform:translateX(0);
+        opacity:1;
+    }
+}
+
+@media(max-width:500px){
+
+    .box{
+        width:100%;
+    }
+
+    .cards{
+        flex-direction:column;
+    }
+
+    .inputs{
+        flex-direction:column;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="box">
+
+        <h1>💰 Expense Tracker</h1>
+
+        <div class="balance-box">
+            <h2 id="netAmount">₹0</h2>
+            <p>Your Current Balance</p>
+        </div>
+
+        <div class="cards">
+
+            <div class="card income">
+                <h3 id="earning">₹0</h3>
+                <p>Income</p>
+            </div>
+
+            <div class="card expense">
+                <h3 id="expense">₹0</h3>
+                <p>Expense</p>
+            </div>
+
+        </div>
+
+        <h3>Recent Transactions</h3>
+
+        <div class="transactions" id="transactions"></div>
+
+        <form id="transactionForm">
+
+            <div class="inputs">
+
+                <input
+                    type="text"
+                    id="text"
+                    placeholder="Enter Description"
+                    required
+                >
+
+                <input
+                    type="number"
+                    id="amount"
+                    placeholder="Enter Amount"
+                    required
+                >
+
+            </div>
+
+            <div class="buttons">
+
+                <button type="submit" id="earnBtn">
+                    Add Income
+                </button>
+
+                <button type="submit" id="expBtn">
+                    Add Expense
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="popup" id="popup"></div>
+
+<script>
+
+const transactionForm = document.getElementById("transactionForm");
+const transactionsEl = document.getElementById("transactions");
+
+const netAmountEl = document.getElementById("netAmount");
+const earningEl = document.getElementById("earning");
+const expenseEl = document.getElementById("expense");
+
+const popup = document.getElementById("popup");
+
+let transactions = [];
+
+let income = 0;
+let expense = 0;
+
+function updateUI(){
+
+    transactionsEl.innerHTML = "";
+
+    transactions.forEach(transaction => {
+
+        const div = document.createElement("div");
+
+        div.classList.add("transaction");
+
+        div.innerHTML = `
+
+            <div class="left">
+                <span class="transaction-title">
+                    ${transaction.text}
+                </span>
+
+                <small>
+                    ${transaction.type === "credit" ? "Income" : "Expense"}
+                </small>
+            </div>
+
+            <h3 class="${transaction.type}">
+                ${transaction.type === "credit" ? "+" : "-"} ₹${transaction.amount}
+            </h3>
+
+        `;
+
+        transactionsEl.prepend(div);
+
+    });
+
+    earningEl.textContent = `₹${income}`;
+
+    expenseEl.textContent = `₹${expense}`;
+
+    netAmountEl.textContent = `₹${income - expense}`;
+}
+
+function showPopup(message){
+
+    popup.style.display = "block";
+
+    popup.innerText = message;
+
+    setTimeout(() => {
+
+        popup.style.display = "none";
+
+    },2000);
+}
+
+transactionForm.addEventListener("submit",function(e){
+
+    e.preventDefault();
+
+    const text = document.getElementById("text").value;
+
+    const amount = +document.getElementById("amount").value;
+
+    const isIncome = e.submitter.id === "earnBtn";
+
+    const transaction = {
+
+        text,
+        amount,
+        type:isIncome ? "credit" : "debit"
+
+    };
+
+    transactions.push(transaction);
+
+    if(isIncome){
+
+        income += amount;
+
+        showPopup("✅ Income Added");
+
+    }else{
+
+        expense += amount;
+
+        showPopup("❌ Expense Added");
+    }
+
+    updateUI();
+
+    transactionForm.reset();
+
+});
+
+updateUI();
+
+</script>
+
+</body>
+</html>

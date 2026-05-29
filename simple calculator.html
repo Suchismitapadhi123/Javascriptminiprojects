@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Neon Calculator</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            font-family:'Space Grotesk',sans-serif;
+            background:
+                linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+            overflow:hidden;
+            position:relative;
+        }
+
+        body::before{
+            content:"";
+            position:absolute;
+            width:350px;
+            height:350px;
+            background:#ff00cc;
+            filter:blur(180px);
+            top:-100px;
+            left:-100px;
+            opacity:0.5;
+        }
+
+        body::after{
+            content:"";
+            position:absolute;
+            width:350px;
+            height:350px;
+            background:#00dbde;
+            filter:blur(180px);
+            bottom:-100px;
+            right:-100px;
+            opacity:0.5;
+        }
+
+        #calculator{
+            width:360px;
+            padding:25px;
+            border-radius:30px;
+            background:rgba(255,255,255,0.08);
+            backdrop-filter:blur(18px);
+            border:1px solid rgba(255,255,255,0.1);
+            box-shadow:0 10px 40px rgba(0,0,0,0.35);
+            position:relative;
+            z-index:10;
+            animation:fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn{
+            from{
+                opacity:0;
+                transform:translateY(30px);
+            }
+            to{
+                opacity:1;
+                transform:translateY(0);
+            }
+        }
+
+        .title{
+            text-align:center;
+            color:white;
+            font-size:28px;
+            font-weight:700;
+            margin-bottom:20px;
+            letter-spacing:1px;
+        }
+
+        #display{
+            width:100%;
+            height:90px;
+            background:rgba(0,0,0,0.3);
+            border-radius:20px;
+            margin-bottom:25px;
+            display:flex;
+            align-items:flex-end;
+            justify-content:flex-end;
+            padding:20px;
+            color:white;
+            font-size:38px;
+            overflow-x:auto;
+            box-shadow:inset 0 0 15px rgba(255,255,255,0.08);
+        }
+
+        #display::-webkit-scrollbar{
+            display:none;
+        }
+
+        #keyboard{
+            display:grid;
+            grid-template-columns:repeat(4,1fr);
+            gap:15px;
+        }
+
+        button{
+            height:70px;
+            border:none;
+            border-radius:18px;
+            background:rgba(255,255,255,0.08);
+            color:white;
+            font-size:22px;
+            font-weight:600;
+            cursor:pointer;
+            transition:0.25s;
+            box-shadow:0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        button:hover{
+            transform:translateY(-4px);
+            background:rgba(255,255,255,0.16);
+        }
+
+        button:active{
+            transform:scale(0.95);
+        }
+
+        .operator{
+            background:linear-gradient(135deg,#ff0080,#7928ca);
+        }
+
+        .equal{
+            background:linear-gradient(135deg,#00dbde,#00ff95);
+            color:#111;
+            font-weight:700;
+        }
+
+        .clear{
+            background:linear-gradient(135deg,#ff512f,#dd2476);
+        }
+
+        .popup{
+            position:fixed;
+            top:20px;
+            right:20px;
+            background:white;
+            color:#7928ca;
+            padding:14px 22px;
+            border-radius:12px;
+            font-weight:700;
+            display:none;
+            animation:popup 0.4s ease;
+            z-index:1000;
+        }
+
+        @keyframes popup{
+            from{
+                opacity:0;
+                transform:translateX(100%);
+            }
+            to{
+                opacity:1;
+                transform:translateX(0);
+            }
+        }
+
+        @media(max-width:450px){
+
+            #calculator{
+                width:95%;
+                padding:20px;
+            }
+
+            button{
+                height:65px;
+                font-size:20px;
+            }
+
+            #display{
+                font-size:30px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div id="calculator">
+
+        <h1 class="title">
+            ✨ Smart Calculator
+        </h1>
+
+        <div id="display">0</div>
+
+        <div id="keyboard">
+
+            <button class="clear">C</button>
+            <button class="operator">%</button>
+            <button class="operator">/</button>
+            <button class="operator">*</button>
+
+            <button>7</button>
+            <button>8</button>
+            <button>9</button>
+            <button class="operator">-</button>
+
+            <button>4</button>
+            <button>5</button>
+            <button>6</button>
+            <button class="operator">+</button>
+
+            <button>1</button>
+            <button>2</button>
+            <button>3</button>
+            <button class="equal">=</button>
+
+            <button style="grid-column:span 2;">0</button>
+            <button>.</button>
+
+        </div>
+
+    </div>
+
+    <div class="popup" id="popup"></div>
+
+    <script>
+
+        const display =
+            document.getElementById("display");
+
+        const buttons =
+            document.querySelectorAll("button");
+
+        const popup =
+            document.getElementById("popup");
+
+        let currentInput = "";
+
+        buttons.forEach(button => {
+
+            button.addEventListener("click",() => {
+
+                const value =
+                    button.textContent;
+
+                handleInput(value);
+            });
+        });
+
+        function handleInput(value){
+
+            if(value === "C"){
+
+                currentInput = "";
+
+                display.innerText = "0";
+
+                showPopup("🧹 Cleared");
+
+                return;
+            }
+
+            if(value === "="){
+
+                calculate();
+
+                return;
+            }
+
+            currentInput += value;
+
+            display.innerText = currentInput;
+        }
+
+        function calculate(){
+
+            try{
+
+                let result =
+                    eval(currentInput);
+
+                if(result === Infinity){
+
+                    display.innerText =
+                        "Error";
+
+                    showPopup("❌ Cannot Divide by Zero");
+
+                    currentInput = "";
+
+                    return;
+                }
+
+                display.innerText = result;
+
+                currentInput = result.toString();
+
+                showPopup("✅ Calculation Done");
+
+            }catch{
+
+                display.innerText = "Error";
+
+                currentInput = "";
+
+                showPopup("⚠ Invalid Expression");
+            }
+        }
+
+        function showPopup(message){
+
+            popup.style.display = "block";
+
+            popup.innerText = message;
+
+            setTimeout(() => {
+
+                popup.style.display = "none";
+
+            },2000);
+        }
+
+        // Keyboard Support
+
+        document.addEventListener("keydown",(e) => {
+
+            const allowedKeys =
+                "0123456789+-*/.%";
+
+            if(allowedKeys.includes(e.key)){
+
+                currentInput += e.key;
+
+                display.innerText = currentInput;
+            }
+
+            if(e.key === "Enter"){
+
+                calculate();
+            }
+
+            if(e.key === "Backspace"){
+
+                currentInput =
+                    currentInput.slice(0,-1);
+
+                display.innerText =
+                    currentInput || "0";
+            }
+
+            if(e.key.toLowerCase() === "c"){
+
+                currentInput = "";
+
+                display.innerText = "0";
+            }
+        });
+
+    </script>
+
+</body>
+
+</html>
